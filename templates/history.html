@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call History | Voice AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #a855f7;
+            --bg: #0b0f19;
+            --card: rgba(23, 32, 53, 0.6);
+            --text: #f8fafc;
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --glow: rgba(99, 102, 241, 0.2);
+        }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 160px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+        }
+        .sidebar h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .nav-link {
+            color: var(--text);
+            text-decoration: none;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            opacity: 0.7;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            opacity: 1;
+        }
+        .nav-link.active {
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 0.4rem 1rem;
+            overflow: hidden;
+            background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.05), transparent);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        header h2 { font-weight: 600; margin: 0; }
+        
+        /* Filters Bar */
+        .filters-bar {
+            background: var(--card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+            padding: 1.0rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .filter-group label {
+            font-size: 0.75rem;
+            opacity: 0.6;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .filter-group input, .filter-group select {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            font-family: inherit;
+            font-size: 0.9rem;
+            min-width: 130px;
+        }
+        .filter-group input:focus, .filter-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .filter-group input[type="text"] {
+            min-width: 200px;
+        }
+        
+        /* Actions Bar */
+        .actions-bar {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+            justify-content: flex-end;
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn:hover { background: #4f46e5; }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            border: 1px solid var(--glass-border);
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        .btn-success {
+            background: #10b981;
+        }
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        /* Table styles */
+        .table-container {
+            background: var(--card);
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+            overflow-y: auto;
+            overflow-x: auto;
+            flex: 1;
+            min-height: 200px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #111726; /* Solid dark color matching the table container's blended background */
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            box-shadow: inset 0 -1px 0 var(--glass-border);
+        }
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        
+        /* Badges */
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge-success { background: rgba(74, 222, 128, 0.1); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.2); }
+        .badge-warning { background: rgba(251, 146, 60, 0.1); color: #fb923c; border: 1px solid rgba(251, 146, 60, 0.2); }
+        .badge-danger { background: rgba(248, 113, 113, 0.1); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.2); }
+        .badge-info { background: rgba(56, 189, 248, 0.1); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.2); }
+        .badge-gray { background: rgba(156, 163, 175, 0.1); color: #9ca3af; border: 1px solid rgba(156, 163, 175, 0.2); }
+        
+        /* Modal/Drawer Details panel */
+        .drawer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .drawer {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.95);
+            width: 1200px;
+            max-width: 90vw;
+            max-height: 85vh;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            color: #0f172a;
+            border-radius: 1.25rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            z-index: 101;
+            padding: 2rem;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .drawer h3, .drawer h4 {
+            color: #0f172a;
+        }
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .drawer-close {
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 1.5rem;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: color 0.2s;
+        }
+        .drawer-close:hover {
+            color: #0f172a;
+            opacity: 1;
+        }
+        .drawer-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .meta-item {
+            background: #f8fafc;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid #e2e8f0;
+        }
+        .meta-label {
+            font-size: 0.75rem;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-bottom: 0.25rem;
+        }
+        .meta-val {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #0f172a;
+        }
+        
+        /* Chat transcript style */
+        .transcript-container {
+            background: #f1f5f9;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+            padding: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .turn-bubble {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+        .turn-bubble:last-child { margin-bottom: 0; }
+        .turn-speaker {
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            display: flex;
+            justify-content: space-between;
+            color: #475569;
+        }
+        .turn-speaker.ai { color: var(--primary); }
+        .turn-speaker.user { color: var(--secondary); }
+        .turn-text {
+            background: #ffffff;
+            color: #0f172a;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            line-height: 1.4;
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid transparent;
+        }
+        .ai .turn-text { border-left-color: var(--primary); }
+        .user .turn-text { border-left-color: var(--secondary); }
+        
+        .no-data {
+            text-align: center;
+            padding: 3rem;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h1><span>🎙️</span> Voice AI</h1>
+        <nav>
+            <a href="/" class="nav-link"><span>🏠</span> Home</a>
+            <a href="/analytics" class="nav-link"><span>📊</span> Analytics</a>
+            <a href="/history" class="nav-link active"><span>📜</span> History</a>
+            <a href="/settings" class="nav-link"><span>⚙️</span> Settings</a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header>
+            <h2>Call History</h2>
+            <div style="font-size: 0.9rem; opacity: 0.5;">Browse, filter and export call logs</div>
+        </header>
+
+        <!-- Filters -->
+        <div class="filters-bar">
+            <div class="filter-group">
+                <label>Search</label>
+                <input type="text" id="searchInput" placeholder="Search SID, Number, Email, Tool Call..." oninput="debounceFilter()">
+            </div>
+            <div class="filter-group">
+                <label>From</label>
+                <input type="date" id="startDate" onchange="loadHistory()">
+            </div>
+            <div class="filter-group">
+                <label>To</label>
+                <input type="date" id="endDate" onchange="loadHistory()">
+            </div>
+            <div class="filter-group">
+                <label>Outcome</label>
+                <select id="outcomeFilter" onchange="loadHistory()">
+                    <option value="">All Outcomes</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Escalated">Escalated</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Sentiment</label>
+                <select id="sentimentFilter" onchange="loadHistory()">
+                    <option value="">All Sentiments</option>
+                    <option value="Positive">Positive</option>
+                    <option value="Neutral">Neutral</option>
+                    <option value="Negative">Negative</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Layer</label>
+                <select id="layerFilter" onchange="loadHistory()">
+                    <option value="">All Layers</option>
+                    <option value="Real-time API">Real-time API</option>
+                    <option value="Solr">Solr</option>
+                </select>
+            </div>
+            <div class="filter-group" style="justify-content: flex-end; margin-top: auto;">
+                <button class="btn btn-secondary" onclick="clearFilters()">Clear</button>
+            </div>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="actions-bar">
+            <button class="btn btn-success" onclick="exportData('csv')">📥 Export CSV</button>
+            <button class="btn btn-secondary" onclick="exportData('json')">📥 Export JSON</button>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+            <table id="historyTable">
+                <thead>
+                    <tr>
+                        <th>Call SID</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Caller Number</th>
+                        <th>Duration</th>
+                        <th>Outcome</th>
+                        <th>Sentiment</th>
+                        <th>Tool Calls</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody">
+                    <tr>
+                        <td colspan="9" class="no-data">Loading history...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Drawer Panel for Details -->
+    <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+    <div class="drawer" id="drawer">
+        <div class="drawer-header">
+            <h3 style="margin: 0;" id="drawerTitle">Call Log Details</h3>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <button class="btn btn-success" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="exportSingleCall('txt')">📄 Export TXT</button>
+                <button class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; border-color: #cbd5e1; color: #0f172a; background: #f1f5f9;" onclick="exportSingleCall('json')">📦 Export JSON</button>
+                <button class="drawer-close" style="margin-left: 0.5rem;" onclick="closeDrawer()">&times;</button>
+            </div>
+        </div>
+        <div class="drawer-content" id="drawerContent">
+            <!-- Details get populated dynamically -->
+        </div>
+    </div>
+
+    <script>
+        let allCalls = [];
+        let filterTimeout;
+        let activeCall = null;
+
+        function formatDateTime(date) {
+            if (!date || isNaN(date.getTime())) return 'N/A';
+            const pad = num => String(num).padStart(2, '0');
+            const yyyy = date.getFullYear();
+            const mm = pad(date.getMonth() + 1);
+            const dd = pad(date.getDate());
+            const hh = pad(date.getHours());
+            const min = pad(date.getMinutes());
+            const ss = pad(date.getSeconds());
+            return `${yyyy}-${mm}-${dd} ${hh}:${min}:${ss}`;
+        }
+
+        function debounceFilter() {
+            clearTimeout(filterTimeout);
+            filterTimeout = setTimeout(loadHistory, 300);
+        }
+
+        async function loadHistory() {
+            const start = document.getElementById('startDate').value;
+            const end = document.getElementById('endDate').value;
+            const outcome = document.getElementById('outcomeFilter').value;
+            const sentiment = document.getElementById('sentimentFilter').value;
+            const layer = document.getElementById('layerFilter').value;
+            const search = document.getElementById('searchInput').value;
+            
+            let url = `/api/history?`;
+            if (start) url += `start_date=${start}&`;
+            if (end) url += `end_date=${end}&`;
+            if (outcome) url += `outcome=${outcome}&`;
+            if (sentiment) url += `sentiment=${sentiment}&`;
+            if (layer) url += `layer=${layer}&`;
+            if (search) url += `search=${encodeURIComponent(search)}&`;
+
+            try {
+                const resp = await fetch(url);
+                allCalls = await resp.json();
+                
+                const body = document.getElementById('historyBody');
+                if (allCalls.length === 0) {
+                    body.innerHTML = '<tr><td colspan="9" class="no-data">No call logs found matching filters.</td></tr>';
+                    return;
+                }
+                
+                body.innerHTML = allCalls.map(call => {
+                    const sentimentClass = call.sentiment === 'Positive' ? 'success' : (call.sentiment === 'Negative' ? 'danger' : 'gray');
+                    const outcomeClass = call.outcome === 'Completed' ? 'success' : 'warning';
+                    
+                    const startTimeStr = call.start_time || 'N/A';
+                    const endTimeStr = call.end_time || 'N/A';
+                    
+                    return `
+                        <tr>
+                            <td style="font-family: monospace; font-size: 0.8rem;" title="${call.call_sid || ''}">
+                                <strong>#${call.id}</strong> - ${call.call_sid ? call.call_sid.substring(0, 10) + '...' : 'N/A'}
+                            </td>
+                            <td>${startTimeStr}</td>
+                            <td>${endTimeStr}</td>
+                            <td>${call.caller_number || 'N/A'}</td>
+                            <td>${call.duration ? call.duration + 's' : '0s'}</td>
+                            <td><span class="badge badge-${outcomeClass}">${call.outcome || 'N/A'}</span></td>
+                            <td><span class="badge badge-${sentimentClass}">${call.sentiment || 'N/A'}</span></td>
+                            <td>${(call.tool_calls || call.intents) ? (call.tool_calls || call.intents).substring(0, 30) + ((call.tool_calls || call.intents).length > 30 ? '...' : '') : 'N/A'}</td>
+                            <td>
+                                <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;" onclick="viewDetails(${call.id})">
+                                    🔍 View
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error('Failed to load history', err);
+                document.getElementById('historyBody').innerHTML = '<tr><td colspan="9" class="no-data">Error loading logs.</td></tr>';
+            }
+        }
+
+        function clearFilters() {
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            document.getElementById('outcomeFilter').value = '';
+            document.getElementById('sentimentFilter').value = '';
+            document.getElementById('layerFilter').value = '';
+            document.getElementById('searchInput').value = '';
+            loadHistory();
+        }
+
+        function viewDetails(id) {
+            const call = allCalls.find(c => c.id === id);
+            if (!call) return;
+            activeCall = call;
+
+            const titleEl = document.getElementById('drawerTitle');
+            if (titleEl) {
+                titleEl.innerHTML = `Call Log Details #${call.id} 
+                    <span style="font-size: 0.75rem; margin-left: 10px; font-weight: 600; vertical-align: middle; padding: 0.35rem 0.6rem; border-radius: 0.375rem; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; display: inline-block;">Caller: ${call.caller_number || 'Unknown'}</span>
+                    <span style="font-size: 0.75rem; margin-left: 5px; font-weight: 600; vertical-align: middle; padding: 0.35rem 0.6rem; border-radius: 0.375rem; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; display: inline-block;">Start: ${call.start_time || 'N/A'}</span>
+                    <span style="font-size: 0.75rem; margin-left: 5px; font-weight: 600; vertical-align: middle; padding: 0.35rem 0.6rem; border-radius: 0.375rem; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; display: inline-block;">End: ${call.end_time || 'N/A'}</span>
+                    <button class="btn btn-secondary" id="toggleMetadataBtn" onclick="toggleMetadata()" style="font-size: 0.75rem; margin-left: 10px; font-weight: 600; vertical-align: middle; padding: 0.35rem 0.6rem; border-radius: 0.375rem; border: 1px solid #cbd5e1; color: #0f172a; background: #f1f5f9; cursor: pointer; display: inline-flex; align-items: center; gap: 0.25rem;">
+                        📋 Show Metadata
+                    </button>`;
+            }
+
+            const content = document.getElementById('drawerContent');
+            
+            // Format turns / transcripts
+            let transcriptHTML = '';
+            
+            try {
+                let userTurnsObj = call.user_turns ? JSON.parse(call.user_turns) : null;
+                let aiResponsesObj = call.ai_responses ? JSON.parse(call.ai_responses) : null;
+                
+                if (userTurnsObj && userTurnsObj.turns && userTurnsObj.turns.length > 0) {
+                    const turns = userTurnsObj.turns;
+                    turns.forEach((turn, idx) => {
+                        // User message
+                        let userTimeInfo = '';
+                        if (turn.timestamp) {
+                            userTimeInfo += `Start: ${turn.timestamp}`;
+                        }
+                        if (turn.user_stop_timestamp) {
+                            userTimeInfo += userTimeInfo ? ` | Stop: ${turn.user_stop_timestamp}` : `Stop: ${turn.user_stop_timestamp}`;
+                        }
+
+                        transcriptHTML += `
+                            <div class="turn-bubble user">
+                                <div class="turn-speaker user">
+                                    <span>👤 User (Turn ${turn.turn})</span>
+                                    <span>${userTimeInfo}</span>
+                                </div>
+                                <div class="turn-text">${turn.user_transcript || '<em>[Silence / Audio input]</em>'}</div>
+                            </div>
+                        `;
+                        // AI message if present
+                        let aiText = '';
+                        let aiTime = '';
+                        if (aiResponsesObj) {
+                            if (Array.isArray(aiResponsesObj)) {
+                                aiText = aiResponsesObj[idx];
+                            } else if (aiResponsesObj.turns && aiResponsesObj.turns[idx]) {
+                                aiText = aiResponsesObj.turns[idx].ai_response;
+                                aiTime = aiResponsesObj.turns[idx].timestamp;
+                            }
+                        }
+                        
+                        if (aiText) {
+                            let aiTimeInfo = '';
+                            if (aiTime) {
+                                aiTimeInfo += `Response: ${aiTime}`;
+                            }
+                            transcriptHTML += `
+                                <div class="turn-bubble ai">
+                                    <div class="turn-speaker ai">
+                                        <span>🎙️ AI Response </span>
+                                        <span>${aiTimeInfo}</span>
+                                    </div>
+                                    <div class="turn-text">${aiText}</div>
+                                </div>
+                            `;
+                        }
+                    });
+                } else if (call.transcript) {
+                    // Fallback to raw transcript JSON parsing
+                    const fullData = JSON.parse(call.transcript);
+                    if (fullData.turns && fullData.turns.length > 0) {
+                        fullData.turns.forEach(turn => {
+                            let userTimeInfo = '';
+                            if (turn.timestamp) {
+                                userTimeInfo += `Start: ${turn.timestamp}`;
+                            }
+                            if (turn.user_stop_timestamp) {
+                                userTimeInfo += userTimeInfo ? ` | Stop: ${turn.user_stop_timestamp}` : `Stop: ${turn.user_stop_timestamp}`;
+                            }
+                            
+                            let aiTimeInfo = '';
+                            if (turn.ai_timestamp) {
+                                aiTimeInfo += `Response: ${turn.ai_timestamp}`;
+                            } else if (turn.timestamp) {
+                                aiTimeInfo += `Response: ${turn.timestamp}`;
+                            }
+
+                            transcriptHTML += `
+                                <div class="turn-bubble user">
+                                    <div class="turn-speaker user">
+                                        <span>👤 User (Turn ${turn.turn})</span>
+                                        <span>${userTimeInfo}</span>
+                                    </div>
+                                    <div class="turn-text">${turn.user_transcript || '<em>[Silence / Audio input]</em>'}</div>
+                                </div>
+                                <div class="turn-bubble ai">
+                                    <div class="turn-speaker ai">
+                                        <span>🎙️ AI Assistant (${turn.data_source || 'N/A'})</span>
+                                        <span>${aiTimeInfo}</span>
+                                    </div>
+                                    <div class="turn-text">${turn.ai_response || ''}</div>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        transcriptHTML = `<div class="no-data">No conversational turns available.</div>`;
+                    }
+                } else {
+                    transcriptHTML = `<div class="no-data">No transcript available.</div>`;
+                }
+            } catch (e) {
+                console.error("Error formatting transcript", e);
+                transcriptHTML = `<div class="no-data">Error parsing transcript data.</div>`;
+            }
+
+            content.innerHTML = `
+                <div class="meta-grid" id="metaGrid" style="display: none; margin-bottom: 1.5rem;">
+                    <div class="meta-item">
+                        <div class="meta-label">Call ID & SID</div>
+                        <div class="meta-val" style="font-family: monospace; font-size: 0.75rem;">#${call.id} (${call.call_sid || 'N/A'})</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Stream SID</div>
+                        <div class="meta-val" style="font-family: monospace; font-size: 0.75rem;">${call.stream_sid || 'N/A'}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Caller Number</div>
+                        <div class="meta-val">${call.caller_number || 'N/A'}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Caller Email</div>
+                        <div class="meta-val">${call.caller_email || 'N/A'}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Start Time</div>
+                        <div class="meta-val">${call.start_time || 'N/A'}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">End Time</div>
+                        <div class="meta-val">${call.end_time || 'N/A'}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Duration</div>
+                        <div class="meta-val">${call.duration ? call.duration + 's' : '0s'}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Outcome</div>
+                        <div class="meta-val">${call.outcome || 'N/A'}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Sentiment</div>
+                        <div class="meta-val">${call.sentiment || 'N/A'}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Tool Calls</div>
+                        <div class="meta-val">${call.tool_calls || call.intents || 'N/A'}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Layers Used</div>
+                        <div class="meta-val">${call.data_sources || 'N/A'} (IDs: ${call.layer_ids || 'N/A'})</div>
+                    </div>
+                </div>
+                
+                <h4 style="margin: 1.5rem 0 0.5rem 0; opacity: 0.8;">Conversation Transcript</h4>
+                <div class="transcript-container">
+                    ${transcriptHTML}
+                </div>
+            `;
+
+            // Open Drawer (Modal)
+            const overlay = document.getElementById('drawerOverlay');
+            const drawer = document.getElementById('drawer');
+            overlay.style.display = 'block';
+            drawer.style.visibility = 'visible';
+            setTimeout(() => {
+                overlay.style.opacity = '1';
+                drawer.style.opacity = '1';
+                drawer.style.transform = 'translate(-50%, -50%) scale(1)';
+            }, 50);
+        }
+
+        function closeDrawer() {
+            const overlay = document.getElementById('drawerOverlay');
+            const drawer = document.getElementById('drawer');
+            overlay.style.opacity = '0';
+            drawer.style.opacity = '0';
+            drawer.style.transform = 'translate(-50%, -50%) scale(0.95)';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                drawer.style.visibility = 'hidden';
+                activeCall = null;
+                const titleEl = document.getElementById('drawerTitle');
+                if (titleEl) {
+                    titleEl.innerHTML = 'Call Log Details';
+                }
+            }, 300);
+        }
+
+        function toggleMetadata() {
+            const grid = document.getElementById('metaGrid');
+            const btn = document.getElementById('toggleMetadataBtn');
+            if (grid.style.display === 'none') {
+                grid.style.display = 'grid';
+                btn.innerHTML = '📋 Hide Metadata';
+            } else {
+                grid.style.display = 'none';
+                btn.innerHTML = '📋 Show Metadata';
+            }
+        }
+
+        function formatCallLogForExport(call) {
+            let structuredTranscript = [];
+            try {
+                let userTurnsObj = call.user_turns ? JSON.parse(call.user_turns) : null;
+                let aiResponsesObj = call.ai_responses ? JSON.parse(call.ai_responses) : null;
+                
+                if (userTurnsObj && userTurnsObj.turns && userTurnsObj.turns.length > 0) {
+                    userTurnsObj.turns.forEach((turn, idx) => {
+                        let aiText = '';
+                        let aiTime = '';
+                        if (aiResponsesObj) {
+                            if (Array.isArray(aiResponsesObj)) {
+                                aiText = aiResponsesObj[idx];
+                            } else if (aiResponsesObj.turns && aiResponsesObj.turns[idx]) {
+                                aiText = aiResponsesObj.turns[idx].ai_response;
+                                aiTime = aiResponsesObj.turns[idx].timestamp;
+                            }
+                        }
+                        structuredTranscript.push({
+                            "turn": turn.turn,
+                            "timestamp": turn.timestamp || null,
+                            "user_transcript": turn.user_transcript || null,
+                            "ai_response": aiText || null,
+                            "ai_timestamp": aiTime || null
+                        });
+                    });
+                } else if (call.transcript) {
+                    const fullData = JSON.parse(call.transcript);
+                    if (fullData.turns && fullData.turns.length > 0) {
+                        fullData.turns.forEach(turn => {
+                            structuredTranscript.push({
+                                "turn": turn.turn,
+                                "timestamp": turn.timestamp || null,
+                                "user_transcript": turn.user_transcript || null,
+                                "ai_response": turn.ai_response || null,
+                                "data_source": turn.data_source || null,
+                                "layer_id": turn.layer_id || null
+                            });
+                        });
+                    }
+                }
+            } catch (e) {
+                console.error("Error structuring transcript for export", e);
+            }
+
+            return {
+                "id": call.id,
+                "call_sid": call.call_sid || null,
+                "stream_sid": call.stream_sid || null,
+                "caller_number": call.caller_number || null,
+                "caller_email": call.caller_email || null,
+                "date": call.date || null,
+                "start_time": call.start_time || null,
+                "end_time": call.end_time || null,
+                "duration_seconds": call.duration || 0,
+                "outcome": call.outcome || null,
+                "sentiment": call.sentiment || null,
+                "tool_calls": (call.tool_calls || call.intents) ? (call.tool_calls || call.intents).split(',').map(i => i.trim()).filter(Boolean) : [],
+                "data_sources": call.data_sources ? call.data_sources.split(',').map(s => s.trim()).filter(Boolean) : [],
+                "layer_ids": call.layer_ids ? call.layer_ids.split(',').map(l => l.trim()).filter(Boolean) : [],
+                "conversation": structuredTranscript
+            };
+        }
+
+        function exportSingleCall(type) {
+            if (!activeCall) return;
+            
+            if (type === 'json') {
+                const structuredData = formatCallLogForExport(activeCall);
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(structuredData, null, 2));
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.setAttribute("href", dataStr);
+                downloadAnchor.setAttribute("download", `call_log_${activeCall.call_sid || activeCall.id}.json`);
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                downloadAnchor.remove();
+            } else if (type === 'txt') {
+                let text = `CALL LOG DETAILS\n`;
+                text += `=========================================\n`;
+                text += `Database ID    : ${activeCall.id}\n`;
+                text += `Call SID       : ${activeCall.call_sid || 'N/A'}\n`;
+                text += `Stream SID     : ${activeCall.stream_sid || 'N/A'}\n`;
+                text += `Caller Number  : ${activeCall.caller_number || 'N/A'}\n`;
+                text += `Caller Email   : ${activeCall.caller_email || 'N/A'}\n`;
+                text += `Date           : ${activeCall.date || 'N/A'}\n`;
+                text += `Start Time     : ${activeCall.start_time || 'N/A'}\n`;
+                text += `End Time       : ${activeCall.end_time || 'N/A'}\n`;
+                text += `Duration       : ${activeCall.duration || 0} seconds\n`;
+                text += `Outcome        : ${activeCall.outcome || 'N/A'}\n`;
+                text += `Sentiment      : ${activeCall.sentiment || 'N/A'}\n`;
+                text += `Tool Calls     : ${activeCall.tool_calls || activeCall.intents || 'N/A'}\n`;
+                text += `Layers Used    : ${activeCall.data_sources || 'N/A'} (IDs: ${activeCall.layer_ids || 'N/A'})\n`;
+                text += `=========================================\n\n`;
+                
+                text += `CONVERSATION TRANSCRIPT\n`;
+                text += `=========================================\n`;
+                
+                try {
+                    let userTurnsObj = activeCall.user_turns ? JSON.parse(activeCall.user_turns) : null;
+                    let aiResponsesObj = activeCall.ai_responses ? JSON.parse(activeCall.ai_responses) : null;
+                    
+                    if (userTurnsObj && userTurnsObj.turns && userTurnsObj.turns.length > 0) {
+                        const turns = userTurnsObj.turns;
+                        turns.forEach((turn, idx) => {
+                            let userTime = turn.timestamp || '';
+                            let userStop = turn.user_stop_timestamp ? ` | Stop: ${turn.user_stop_timestamp}` : '';
+                            text += `👤 User (Turn ${turn.turn}) [Start: ${userTime}${userStop}]: ${turn.user_transcript || '[Silence / Audio input]'}\n`;
+                            
+                            let aiText = '';
+                            let aiTime = '';
+                            if (aiResponsesObj) {
+                                if (Array.isArray(aiResponsesObj)) {
+                                    aiText = aiResponsesObj[idx];
+                                } else if (aiResponsesObj.turns && aiResponsesObj.turns[idx]) {
+                                    aiText = aiResponsesObj.turns[idx].ai_response;
+                                    aiTime = aiResponsesObj.turns[idx].timestamp;
+                                }
+                            }
+                            if (aiText) {
+                                text += `🎙️ AI Response [Response: ${aiTime || ''}]: ${aiText}\n\n`;
+                            }
+                        });
+                    } else if (activeCall.transcript) {
+                        const fullData = JSON.parse(activeCall.transcript);
+                        if (fullData.turns && fullData.turns.length > 0) {
+                            fullData.turns.forEach(turn => {
+                                let userTime = turn.timestamp || '';
+                                let userStop = turn.user_stop_timestamp ? ` | Stop: ${turn.user_stop_timestamp}` : '';
+                                text += `👤 User (Turn ${turn.turn}) [Start: ${userTime}${userStop}]: ${turn.user_transcript || '[Silence]'}\n`;
+                                
+                                let aiTime = turn.ai_timestamp || turn.timestamp || '';
+                                text += `🎙️ AI Response [Response: ${aiTime}][Source: ${turn.data_source || 'N/A'}]: ${turn.ai_response || ''}\n\n`;
+                            });
+                        } else {
+                            text += `No conversational turns available.\n`;
+                        }
+                    } else {
+                        text += `No transcript available.\n`;
+                    }
+                } catch (e) {
+                    text += `Error parsing transcript data: ${e.message}\n`;
+                }
+                
+                const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.setAttribute("href", url);
+                downloadAnchor.setAttribute("download", `call_log_${activeCall.call_sid || activeCall.id}.txt`);
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                downloadAnchor.remove();
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        function exportData(type) {
+            if (allCalls.length === 0) {
+                alert('No data to export.');
+                return;
+            }
+
+            if (type === 'json') {
+                const structuredCalls = allCalls.map(formatCallLogForExport);
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(structuredCalls, null, 2));
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.setAttribute("href", dataStr);
+                downloadAnchor.setAttribute("download", `call_logs_${new Date().toISOString().slice(0, 10)}.json`);
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                downloadAnchor.remove();
+            } else if (type === 'csv') {
+                const headers = ["ID", "Call SID", "Stream SID", "Caller Number", "Caller Email", "Start Time", "End Time", "Duration (s)", "Outcome", "Sentiment", "Tool Calls", "Data Sources", "Layer IDs"];
+                const csvRows = [headers.join(",")];
+                
+                allCalls.forEach(call => {
+                    const startTimeStr = call.start_time || 'N/A';
+                    const endTimeStr = call.end_time || 'N/A';
+
+                    const values = [
+                        call.id,
+                        `"${(call.call_sid || '').replace(/"/g, '""')}"`,
+                        `"${(call.stream_sid || '').replace(/"/g, '""')}"`,
+                        `"${(call.caller_number || '').replace(/"/g, '""')}"`,
+                        `"${(call.caller_email || '').replace(/"/g, '""')}"`,
+                        `"${startTimeStr}"`,
+                        `"${endTimeStr}"`,
+                        call.duration || 0,
+                        `"${(call.outcome || '').replace(/"/g, '""')}"`,
+                        `"${(call.sentiment || '').replace(/"/g, '""')}"`,
+                        `"${(call.tool_calls || call.intents || '').replace(/"/g, '""')}"`,
+                        `"${(call.data_sources || '').replace(/"/g, '""')}"`,
+                        `"${(call.layer_ids || '').replace(/"/g, '""')}"`
+                    ];
+                    csvRows.push(values.join(","));
+                });
+                
+                const csvContent = "data:text/csv;charset=utf-8," + encodeURIComponent(csvRows.join("\n"));
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.setAttribute("href", csvContent);
+                downloadAnchor.setAttribute("download", `call_logs_${new Date().toISOString().slice(0, 10)}.csv`);
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                downloadAnchor.remove();
+            }
+        }
+
+        // Initial load
+        loadHistory();
+    </script>
+</body>
+</html>

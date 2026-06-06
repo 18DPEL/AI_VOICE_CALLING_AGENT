@@ -1,0 +1,244 @@
+{
+  "connectors": [
+    {
+      "id": "hotel_api",
+      "base_url": "https://barber-smite-nutrient.ngrok-free.dev",
+      "default_headers": {
+        "Accept": "application/json"
+      },
+      "operations": [
+        {
+          "id": "available_count",
+          "type": "rest",
+          "method": "GET",
+          "path": "/api/rooms/available/count",
+          "response_select": [
+            "total_available",
+            "filters",
+            "timestamp"
+          ],
+          "response_max_chars": 1500
+        },
+        {
+          "id": "availability_by_type",
+          "type": "rest",
+          "method": "GET",
+          "path": "/api/rooms/available/by-type",
+          "response_max_chars": 2000
+        },
+        {
+          "id": "room_by_id",
+          "type": "rest",
+          "method": "GET",
+          "path": "/api/rooms/{room_id}",
+          "response_max_chars": 2000
+        },
+        {
+          "id": "list_rooms",
+          "type": "rest",
+          "method": "GET",
+          "path": "/api/rooms",
+          "response_max_chars": 2500
+        },
+        {
+          "id": "list_bookings",
+          "type": "rest",
+          "method": "GET",
+          "path": "/api/bookings",
+          "query_params": {
+            "limit": 50,
+            "offset": 0
+          },
+          "response_max_chars": 2500
+        },
+        {
+          "id": "booking_by_id",
+          "type": "rest",
+          "method": "GET",
+          "path": "/api/bookings/{booking_id}",
+          "response_max_chars": 2000
+        },
+        {
+          "id": "health",
+          "type": "rest",
+          "method": "GET",
+          "path": "/health",
+          "response_max_chars": 800
+        }
+      ]
+    }
+  ],
+  "intents": [
+    {
+      "id": "hotel_available_rooms_count",
+      "operation": "hotel_api.available_count",
+      "priority": 20,
+      "patterns": [
+        "(?i)available\\s+rooms",
+        "(?i)how\\s+many\\s+(?:total\\s+)?rooms?\\s+are\\s+available",
+        "(?i)total\\s+available\\s+rooms",
+        "(?i)vacancy",
+        "(?i)vacant\\s+rooms",
+        "(?i)खाली\\s+कमरे",
+        "(?i)कितने\\s+कमरे\\s+खाली",
+        "(?i)कितना\\s+कमरा\\s+खाली",
+        "(?i)कामरा\\s+खाली",
+        "(?i)कमरा\\s+खाली",
+        "(?i)कितने\\s+कामरा\\s+खाली",
+        "(?i)अभी\\s+कितने\\s+कमरे\\s+खाली",
+        "(?i)आज\\s+कितने\\s+कमरे\\s+खाली"
+      ],
+      "param_extract_regex": "(?is)(?:check\\s*in\\s*(?P<check_in>\\d{4}-\\d{2}-\\d{2}))?.*(?:check\\s*out\\s*(?P<check_out>\\d{4}-\\d{2}-\\d{2}))?.*(?:type\\s*(?P<room_type>[A-Za-z_ -]+))?.*(?:capacity\\s*(?P<min_capacity>\\d+))?",
+      "default_params": {
+        "check_in": null,
+        "check_out": null,
+        "room_type": null,
+        "min_capacity": null
+      }
+    },
+    {
+      "id": "hotel_availability_by_type",
+      "operation": "hotel_api.availability_by_type",
+      "priority": 15,
+      "patterns": [
+        "(?i)how\\s+many\\s+room\\s+types?\\s+(?:you\\s+)?have",
+        "(?i)what\\s+(?:are\\s+)?(?:you\\s+)?have\\s+room\\s+types?",
+        "(?i)by\\s+(?:type|byte)",
+        "(?i)availability\\s+by\\s+(?:type|byte)",
+        "(?i)room\\s+types?",
+        "(?i)different\\s+rooms"
+      ],
+      "param_extract_regex": "(?is)(?:check\\s*in\\s*(?P<check_in>\\d{4}-\\d{2}-\\d{2}))?.*(?:check\\s*out\\s*(?P<check_out>\\d{4}-\\d{2}-\\d{2}))?"
+    },
+    {
+      "id": "hotel_room_details",
+      "operation": "hotel_api.room_by_id",
+      "priority": 10,
+      "patterns": [
+        "(?i)room\\s+id",
+        "(?i)room\\s+details",
+        "(?i)room\\s+info",
+        "(?i)कमरा\\s+id",
+        "(?i)कमरे\\s+की\\s+जानकारी"
+      ],
+      "param_extract_regex": "(?i)room\\s*(?:id)?\\s*#?(?P<room_id>\\d+)"
+    },
+    {
+      "id": "hotel_single_room_price",
+      "operation": "hotel_api.list_rooms",
+      "priority": 12,
+      "patterns": [
+        "(?i)single\\s+room\\s+price",
+        "(?i)price\\s+of\\s+single\\s+room",
+        "(?i)cost\\s+of\\s+single\\s+room",
+        "(?i)single\\s+room\\s+rate",
+        "(?i)सिंगल\\s+रूम\\s+की\\s+कीमत",
+        "(?i)single\\s+room\\s+कीमत"
+      ],
+      "default_params": {
+        "room_type": "Single"
+      }
+    },
+    {
+      "id": "hotel_availability_by_type_specific",
+      "operation": "hotel_api.availability_by_type",
+      "priority": 25,
+      "patterns": [
+        "(?i)^(?!.*(?:price|rate|cost|fee|charge|capacity|size|limit|people|occupancy|कीमत|details|info)).*?(?:any\\s+)?(?P<room_type>Deluxe|Single|Double)\\s+rooms?",
+        "(?i)^(?!.*(?:price|rate|cost|fee|charge|capacity|size|limit|people|occupancy|कीमत|details|info)).*?availability\\s+of\\s+(?P<room_type>Deluxe|Single|Double)",
+        "(?i)^(?!.*(?:price|rate|cost|fee|charge|capacity|size|limit|people|occupancy|कीमत|details|info)).*?check\\s+(?P<room_type>Deluxe|Single|Double)\\s+availability"
+      ]
+    },
+    {
+      "id": "hotel_room_price_query",
+      "operation": "hotel_api.list_rooms",
+      "priority": 30,
+      "patterns": [
+        "(?i)(?P<room_type>Deluxe|Single|Double)\\s+rooms?\\s+(?:price|rate|cost|fee|charge|कीमत)",
+        "(?i)(?:price|rate|cost|fee|charge|कीमत)\\s+(?:of|for)\\s+(?:a\\s+)?(?P<room_type>Deluxe|Single|Double)\\s+rooms?",
+        "(?i)(?P<room_type>Deluxe|Single|Double)\\s+रूम\\s+की\\s+कीमत"
+      ],
+      "param_extract_regex": "(?i)(?P<room_type>Deluxe|Single|Double)"
+    },
+    {
+      "id": "hotel_room_capacity_query",
+      "operation": "hotel_api.list_rooms",
+      "priority": 30,
+      "patterns": [
+        "(?i)(?P<room_type>Deluxe|Single|Double)\\s+rooms?\\s+(?:capacity|size|limit|people|occupancy)",
+        "(?i)(?:capacity|size|limit|people|occupancy)\\s+(?:of|for)\\s+(?:a\\s+)?(?P<room_type>Deluxe|Single|Double)\\s+rooms?"
+      ],
+      "param_extract_regex": "(?i)(?P<room_type>Deluxe|Single|Double)"
+    },
+    {
+      "id": "hotel_list_rooms",
+      "operation": "hotel_api.list_rooms",
+      "priority": 5,
+      "patterns": [
+        "(?i)list\\s+rooms",
+        "(?i)show\\s+rooms",
+        "(?i)all\\s+rooms",
+        "(?i)room\\s+numbers?"
+      ],
+      "param_extract_regex": "(?is)(?:type\\s*(?P<room_type>[A-Za-z_ -]+))?.*(?:status\\s*(?P<status>[A-Za-z_ -]+))?"
+    },
+    {
+      "id": "hotel_room_details",
+      "operation": "hotel_api.room_by_id",
+      "priority": 10,
+      "patterns": [
+        "(?i)room\\s+details",
+        "(?i)about\\s+room",
+        "(?i)features\\s+of\\s+room",
+        "(?i)कमरे\\s+की\\s+जानकारी",
+        "(?i)कमरा\\s+नंबर"
+      ],
+      "param_extract_regex": "(?i)(?:room|कमरा)\\s*(?:number|no|#)?\\s*#?(?P<room_id>\\d+)"
+    },
+    {
+      "id": "hotel_booking_details",
+      "operation": "hotel_api.booking_by_id",
+      "priority": 10,
+      "patterns": [
+        "(?i)booking\\s+id",
+        "(?i)booking\\s+details",
+        "(?i)booking\\s+status",
+        "(?i)बुकिंग\\s+id",
+        "(?i)बुकिंग\\s+स्टेटस"
+      ],
+      "param_extract_regex": "(?i)(?:booking\\s*(?:id)?|बुकिंग\\s*(?:id)?).*?(?P<booking_id>\\d+)"
+    },
+    {
+      "id": "hotel_list_bookings",
+      "operation": "hotel_api.list_bookings",
+      "priority": 4,
+      "patterns": [
+        "(?i)list\\s+bookings",
+        "(?i)show\\s+bookings",
+        "(?i)all\\s+bookings"
+      ],
+      "param_extract_regex": "(?is)(?:limit\\s*(?P<limit>\\d+))?.*(?:offset\\s*(?P<offset>\\d+))?"
+    },
+    {
+      "id": "hotel_health_check",
+      "operation": "hotel_api.health",
+      "priority": 1,
+      "patterns": [
+        "(?i)health",
+        "(?i)api\\s+status"
+      ]
+    },
+    {
+      "id": "hotel_total_room_count",
+      "operation": "hotel_api.list_rooms",
+      "priority": 8,
+      "patterns": [
+        "(?i)how\\s+many\\s+rooms?\\s+(?:are\\s+there|do\\s+you\\s+have)",
+        "(?i)total\\s+rooms?",
+        "(?i)कुल\\s+कितने\\s+कमरे\\s+हैं"
+      ],
+      "default_params": {}
+    }
+  ]
+}
+

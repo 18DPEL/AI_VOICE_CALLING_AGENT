@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice AI Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #a855f7;
+            --bg: #0b0f19;
+            --card: rgba(23, 32, 53, 0.6);
+            --text: #f8fafc;
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --glow: rgba(99, 102, 241, 0.2);
+        }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 160px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+        }
+        .sidebar h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .nav-link {
+            color: var(--text);
+            text-decoration: none;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            opacity: 0.7;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            opacity: 1;
+        }
+        .nav-link.active {
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 0.4rem 1rem;
+            overflow-y: auto;
+            background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.05), transparent);
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        header h2 { font-weight: 600; margin: 0; }
+        
+        /* Cards & Boxes */
+        .card {
+            background: var(--card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.25rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            border-color: rgba(99, 102, 241, 0.2);
+            box-shadow: 0 10px 20px -5px var(--glow);
+        }
+        
+        .status {
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+        .status.active { color: #4ade80; background: rgba(74, 222, 128, 0.1); border: 1px solid rgba(74, 222, 128, 0.2); }
+        .status.inactive { color: #f87171; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.2); }
+        
+        .upload-box {
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            padding: 2.5rem;
+            border-radius: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+        .upload-box:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+        
+        input[type="file"] { display: none; }
+        
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--glass-border);
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            font-family: inherit;
+            box-sizing: border-box;
+            transition: all 0.2s;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .btn:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
+        }
+        .btn:active { transform: translateY(0); }
+        .btn.btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text);
+        }
+        .btn.btn-secondary:hover { background: rgba(255, 255, 255, 0.15); }
+        
+        .doc-list {
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 1.5rem;
+        }
+        .doc-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            transition: background 0.2s;
+        }
+        .doc-item:hover { background: rgba(255,255,255,0.02); }
+        .doc-name { font-size: 0.85rem; opacity: 0.9; }
+        .delete-btn {
+            color: #f87171;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.8rem;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        .delete-btn:hover { opacity: 1; }
+        
+        .loader {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h1><span>🎙️</span> Voice AI</h1>
+        <nav>
+            <a href="/" class="nav-link active"><span>🏠</span> Home</a>
+            <a href="/analytics" class="nav-link"><span>📊</span> Analytics</a>
+            <a href="/history" class="nav-link"><span>📜</span> History</a>
+            <a href="/settings" class="nav-link"><span>⚙️</span> Settings</a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header>
+            <h2>Workspace Dashboard</h2>
+            <div style="font-size: 0.9rem; opacity: 0.5;">Manage Knowledge & Calls</div>
+        </header>
+        
+        <!-- Knowledge Base Section -->
+        <div class="card">
+            <h3 style="margin: 0 0 1rem 0; font-size: 1.2rem;">Knowledge Base</h3>
+            
+            <div id="statusBox" class="status {{ 'active' if knowledge_active else 'inactive' }}">
+                {{ 'Knowledge Base Loaded' if knowledge_active else 'No Knowledge Loaded' }}
+            </div>
+
+            <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+                <span id="fileName" style="opacity: 0.7;">Click to select PDF, Word, CSV, or Text file...</span>
+                <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.csv" onchange="updateFileName()">
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <button class="btn" onclick="uploadPDF()">🚀 Upload & Train</button>
+                <div id="loader" class="loader"></div>
+            </div>
+
+            <div id="docManager" style="display: none;">
+                <h4 style="margin: 1.5rem 0 0.5rem 0; font-size: 0.9rem; opacity: 0.6; display: flex; justify-content: space-between;">
+                    Indexed Documents <span id="docCount">0</span>
+                </h4>
+                <div id="docItems" class="doc-list">
+                    <!-- Documents will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Make a Call Section -->
+        <div class="card">
+            <h3 style="margin: 0 0 1rem 0; font-size: 1.2rem;">Initiate Test Call</h3>
+            <p style="opacity: 0.6; font-size: 0.9rem; margin-bottom: 1.5rem;">Enter a phone number to start a live voice session with the AI.</p>
+            
+            <div class="input-group">
+                <label for="phoneInput">Recipient Phone Number</label>
+                <input type="text" id="phoneInput" placeholder="e.g. +1234567890">
+            </div>
+            
+            <button class="btn" onclick="makeCall()" style="background: #10b981;">📞 Call Now</button>
+        </div>
+    </div>
+
+    <script>
+        function updateFileName() {
+            const input = document.getElementById('fileInput');
+            if (input.files.length > 0) {
+                document.getElementById('fileName').textContent = input.files[0].name;
+                document.getElementById('fileName').style.opacity = "1";
+            }
+        }
+
+        async function uploadPDF() {
+            const input = document.getElementById('fileInput');
+            if (input.files.length === 0) return alert('Select a file first');
+
+            const loader = document.getElementById('loader');
+            loader.style.display = 'block';
+
+            const formData = new FormData();
+            formData.append('pdf', input.files[0]);
+
+            try {
+                const resp = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await resp.json();
+                if (data.error) throw new Error(data.error);
+
+                const statusBox = document.getElementById('statusBox');
+                statusBox.textContent = 'Knowledge Base Loaded';
+                statusBox.className = 'status active';
+                
+                loadDocuments(); // Refresh list
+                alert('Success! System trained.');
+                
+                // Reset file input
+                input.value = '';
+                document.getElementById('fileName').textContent = 'Click to select PDF, Word, CSV, or Text file...';
+                document.getElementById('fileName').style.opacity = "0.7";
+            } catch (err) {
+                alert('Upload failed: ' + err.message);
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        async function loadDocuments() {
+            try {
+                const resp = await fetch('/api/documents');
+                const docs = await resp.json();
+                const container = document.getElementById('docManager');
+                const itemsList = document.getElementById('docItems');
+                const docCount = document.getElementById('docCount');
+
+                if (docs.length > 0) {
+                    container.style.display = 'block';
+                    docCount.textContent = docs.length;
+                    itemsList.innerHTML = docs.map(doc => `
+                        <div class="doc-item">
+                            <span class="doc-name" title="${doc.name}">${doc.name}</span>
+                            <button class="delete-btn" onclick="deleteDoc('${doc.name}')">🗑️ Delete</button>
+                        </div>
+                    `).join('');
+                } else {
+                    container.style.display = 'none';
+                }
+            } catch (e) { console.error('Load docs failed', e); }
+        }
+
+        async function deleteDoc(filename) {
+            if (!confirm(`Delete all knowledge for ${filename}?`)) return;
+            
+            try {
+                const resp = await fetch(`/api/knowledge/${filename}`, { method: 'DELETE' });
+                const data = await resp.json();
+                if (data.error) throw new Error(data.error);
+                loadDocuments(); // Refresh list
+            } catch (err) {
+                alert('Delete failed: ' + err.message);
+            }
+        }
+
+        // Initial load
+        loadDocuments();
+
+        async function makeCall() {
+            const phone = document.getElementById('phoneInput').value;
+            if (!phone) return alert('Enter a phone number');
+
+            try {
+                const resp = await fetch('/api/call', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ to: phone })
+                });
+                const data = await resp.json();
+                if (data.error) throw new Error(data.error);
+                alert('Call initiated: ' + (data.Call?.Sid || 'Success'));
+            } catch (err) {
+                alert('Call failed: ' + err.message);
+            }
+        }
+    </script>
+</body>
+</html>

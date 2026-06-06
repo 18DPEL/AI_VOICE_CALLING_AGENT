@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Settings | Voice AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #a855f7;
+            --bg: #0b0f19;
+            --card: rgba(23, 32, 53, 0.6);
+            --text: #f8fafc;
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --glow: rgba(99, 102, 241, 0.2);
+        }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 160px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+        }
+        .sidebar h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .nav-link {
+            color: var(--text);
+            text-decoration: none;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            opacity: 0.7;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            opacity: 1;
+        }
+        .nav-link.active {
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 0.4rem 1rem;
+            overflow-y: auto;
+            background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.05), transparent);
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        header h2 { font-weight: 600; margin: 0; }
+        
+        /* Cards & Forms */
+        .card {
+            background: var(--card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.25rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            border-color: rgba(99, 102, 241, 0.2);
+            box-shadow: 0 10px 20px -5px var(--glow);
+        }
+        
+        .section-title {
+            margin: 0 0 1.5rem 0;
+            color: var(--primary);
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--glass-border);
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            box-sizing: border-box;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(0, 0, 0, 0.3);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+            width: 100%;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .btn:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+        }
+        .btn:active { transform: translateY(0); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .success-msg {
+            display: none;
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h1><span>🎙️</span> Voice AI</h1>
+        <nav>
+            <a href="/" class="nav-link"><span>🏠</span> Home</a>
+            <a href="/analytics" class="nav-link"><span>📊</span> Analytics</a>
+            <a href="/history" class="nav-link"><span>📜</span> History</a>
+            <a href="/settings" class="nav-link active"><span>⚙️</span> Settings</a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header>
+            <h2>System & Agent Configuration</h2>
+            <div style="font-size: 0.9rem; opacity: 0.5;">Manage Persona and Connections</div>
+        </header>
+        
+        <div id="successMsg" class="success-msg">Configurations saved successfully!</div>
+
+        <!-- 1. PERSONA SECTION -->
+        <div class="card">
+            <div class="section-title">👤 AI Agent Persona</div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Agent Name</label>
+                    <input type="text" id="agentName" value="{{ agent_name }}">
+                </div>
+                <div class="form-group">
+                    <label>Voice Mode</label>
+                    <select id="voice">
+                        <option value="alloy" {% if voice == 'alloy' %}selected{% endif %}>Alloy (Neutral)</option>
+                        <option value="echo" {% if voice == 'echo' %}selected{% endif %}>Echo (Deep)</option>
+                        <option value="shimmer" {% if voice == 'shimmer' %}selected{% endif %}>Shimmer (Soft)</option>
+                        <option value="ash" {% if voice == 'ash' %}selected{% endif %}>Ash (Modern)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Greeting Message</label>
+                <input type="text" id="greeting" value="{{ greeting }}">
+            </div>
+
+            <div class="form-group">
+                <label>Persona / Role Description</label>
+                <textarea id="description" rows="3">{{ description }}</textarea>
+            </div>
+
+            <div class="grid-3">
+                <div class="form-group">
+                    <label>Style</label>
+                    <select id="style">
+                        <option value="Professional" {% if style == 'Professional' %}selected{% endif %}>Professional</option>
+                        <option value="Casual" {% if style == 'Casual' %}selected{% endif %}>Casual</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tone</label>
+                    <select id="tone">
+                        <option value="Friendly" {% if tone == 'Friendly' %}selected{% endif %}>Friendly</option>
+                        <option value="Formal" {% if tone == 'Formal' %}selected{% endif %}>Formal</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Languages</label>
+                    <div style="display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 0.5rem;">
+                        <label style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(255,255,255,0.05); padding: 0.3rem 0.8rem; border-radius: 0.4rem; border: 1px solid rgba(255,255,255,0.1); cursor: pointer;">
+                            <input type="checkbox" class="lang-checkbox" value="English" {% if 'English' in languages %}checked{% endif %} style="width: auto; margin: 0;"> English
+                        </label>
+                        <label style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(255,255,255,0.05); padding: 0.3rem 0.8rem; border-radius: 0.4rem; border: 1px solid rgba(255,255,255,0.1); cursor: pointer;">
+                            <input type="checkbox" class="lang-checkbox" value="Hindi" {% if 'Hindi' in languages %}checked{% endif %} style="width: auto; margin: 0;"> Hindi
+                        </label>
+                        <label style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(255,255,255,0.05); padding: 0.3rem 0.8rem; border-radius: 0.4rem; border: 1px solid rgba(255,255,255,0.1); cursor: pointer;">
+                            <input type="checkbox" class="lang-checkbox" value="Bengali" {% if 'Bengali' in languages %}checked{% endif %} style="width: auto; margin: 0;"> Bengali
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-top: 1.2rem;">
+                <div class="form-group">
+                    <label>Topic Boundary</label>
+                    <input type="text" id="topicBoundary" value="{{ topic_boundary }}">
+                </div>
+                <div class="form-group">
+                    <label>Off-Topic Limit</label>
+                    <input type="number" id="offTopicLimit" value="{{ off_topic_limit }}" min="1" max="10">
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 1.2rem; border-top: 1px solid var(--glass-border); padding-top: 1.2rem;">
+                <label>Search Knowledge Base Trigger Topics</label>
+                <input type="text" id="searchKnowledgeBase" value="{{ search_knowledge_base }}" placeholder="e.g. the hotel, rooms, availability, or bookings">
+                <p style="font-size: 0.75rem; color: rgba(255, 255, 255, 0.4); margin-top: 0.25rem;">
+                    Specify key phrases or topics that should trigger a search in the internal knowledge base database.
+                </p>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
+                <button class="btn" id="savePersonaBtn" onclick="saveSection('persona', 'savePersonaBtn')" style="width: auto; padding: 0.6rem 1.5rem; font-size: 0.9rem;">💾 Save Persona</button>
+            </div>
+        </div>
+
+        <!-- 1.5 BUSINESS HOURS SECTION -->
+        <div class="card">
+            <div class="section-title">🕒 Business Hours & Availability</div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Start Time (e.g., 09:00 AM)</label>
+                    <input type="text" id="businessHoursStart" value="{{ business_hours_start }}" placeholder="09:00 AM">
+                </div>
+                <div class="form-group">
+                    <label>End Time (e.g., 06:00 PM)</label>
+                    <input type="text" id="businessHoursEnd" value="{{ business_hours_end }}" placeholder="06:00 PM">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Working Days</label>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem;">
+                    {% for day_num, day_name in [(0, 'Mon'), (1, 'Tue'), (2, 'Wed'), (3, 'Thu'), (4, 'Fri'), (5, 'Sat'), (6, 'Sun')] %}
+                    <label style="display: flex; align-items: center; gap: 0.3rem; background: rgba(255,255,255,0.03); padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid var(--glass-border); cursor: pointer;">
+                        <input type="checkbox" name="working_days" value="{{ day_num }}" class="day-checkbox" style="width: auto; margin: 0;" {% if day_num in working_days %}checked{% endif %}>
+                        <span>{{ day_name }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
+                <button class="btn" id="saveBusinessHoursBtn" onclick="saveSection('business_hours', 'saveBusinessHoursBtn')" style="width: auto; padding: 0.6rem 1.5rem; font-size: 0.9rem;">💾 Save Business Hours</button>
+            </div>
+        </div>
+
+
+
+        <!-- 1.7 API CONNECTORS & INTENTS (api_connectors.json) -->
+        <div class="card">
+            <div class="section-title">🔌 API Connectors & Mapped Intents</div>
+            <p style="font-size: 0.85rem; color: rgba(255, 255, 255, 0.6); margin-top: -1rem; margin-bottom: 1.5rem;">
+                Configure external REST/GraphQL API connections and map caller queries directly to their operations.
+            </p>
+            <div class="form-group">
+                <label>Configuration JSON (api_connectors.json)</label>
+                <textarea id="apiConnectorsRaw" rows="15" style="font-family: monospace; font-size: 0.85rem; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--glass-border); color: #a5b4fc; padding: 1rem; border-radius: 0.75rem; width: 100%; box-sizing: border-box; line-height: 1.5;" placeholder='{"connectors": [], "intents": []}'>{{ api_connectors_raw }}</textarea>
+                <div id="jsonError" style="color: #f87171; font-size: 0.8rem; margin-top: 0.5rem; display: none;">❌ Invalid JSON format.</div>
+            </div>
+            
+            <div id="apiVisualSummary" style="margin-top: 1rem; padding: 1rem; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--glass-border); border-radius: 0.75rem;">
+                <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--primary);">Active API Mapping Summary</div>
+                <div style="display: flex; gap: 2rem;">
+                    <div>🔌 <span id="summaryConnectorsCount" style="font-weight: 600;">0</span> Connectors</div>
+                    <div>🎯 <span id="summaryIntentsCount" style="font-weight: 600;">0</span> Intents mapped</div>
+                </div>
+                <div id="summaryLists" style="font-size: 0.8rem; opacity: 0.7; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.25rem;">
+                </div>
+            </div>
+            
+            <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
+                <button class="btn" id="saveApiConnectorsBtn" onclick="saveApiConnectors()" style="width: auto; padding: 0.6rem 1.5rem; font-size: 0.9rem;">💾 Save API Configuration</button>
+            </div>
+        </div>
+
+        <!-- 2. SYSTEM INFRASTRUCTURE -->
+        <div class="card">
+            <div class="section-title">⚙️ System Infrastructure</div>
+            <div class="form-group">
+                <label>Internal Vector Database (PostgreSQL URL)</label>
+                <input type="text" id="systemDbUrl" value="{{ system_db_url }}" placeholder="postgresql://user:pass@host:5432/voice_ai_db">
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Solr Server URL</label>
+                    <input type="text" id="solrUrl" value="{{ solr_url }}">
+                </div>
+                <div class="form-group">
+                    <label>Solr Collection</label>
+                    <input type="text" id="solrCollection" value="{{ solr_collection }}">
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
+                <button class="btn" id="saveSystemBtn" onclick="saveSection('system_infrastructure', 'saveSystemBtn')" style="width: auto; padding: 0.6rem 1.5rem; font-size: 0.9rem;">💾 Save System Infrastructure</button>
+            </div>
+        </div>
+
+        <!-- 3. CLIENT DATABASE MAPPING -->
+        <div class="card">
+            <div class="section-title">🏢 Client Database Integration</div>
+            <div class="grid-3">
+                <div class="form-group">
+                    <label>Host / IP</label>
+                    <input type="text" id="clientHost" value="{{ client_db.host }}">
+                </div>
+                <div class="form-group">
+                    <label>Port</label>
+                    <input type="text" id="clientPort" value="{{ client_db.port }}">
+                </div>
+                <div class="form-group">
+                    <label>DB Name</label>
+                    <input type="text" id="clientDbName" value="{{ client_db.dbname }}">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="clientUser" value="{{ client_db.user }}">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="clientPass" value="{{ client_db.password }}">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Table Name (e.g. rooms)</label>
+                <input type="text" id="clientTable" value="{{ client_db.table_name }}">
+            </div>
+            <div class="form-group">
+                <label>Database Columns to Sync (Comma Separated)</label>
+                <input type="text" id="clientColumns" value="{{ client_db.columns | join(', ') if client_db.columns else 'room_type, price_per_night, capacity, status' }}">
+                <small style="opacity: 0.5; font-size: 0.75rem;">The AI will learn information from all columns listed here.</small>
+            </div>
+            
+            <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
+                <button class="btn" id="saveClientDbBtn" onclick="saveSection('client_database', 'saveClientDbBtn')" style="width: auto; padding: 0.6rem 1.5rem; font-size: 0.9rem;">💾 Save Client Database</button>
+            </div>
+        </div>
+
+        <!-- 3.5 CLIENT DATABASE QA SYNC QUESTIONS -->
+        <div class="card">
+            <div class="section-title">❓ Database QA Sync Questions</div>
+            <p style="font-size: 0.85rem; color: rgba(255, 255, 255, 0.6); margin-top: -1rem; margin-bottom: 1.5rem;">
+                Define the list of questions that the AI agent will query database information for and sync to Solr.
+            </p>
+            <div id="questionsContainer" style="display: flex; flex-direction: column; gap: 0.8rem;">
+                {% if client_db.questions %}
+                    {% for q in client_db.questions %}
+                    <div class="question-row" style="display: flex; gap: 1rem; align-items: center;">
+                        <input type="text" class="sync-question" value="{{ q }}" placeholder="e.g. what is the price of a single room?" style="flex: 1;">
+                        <button type="button" class="btn" onclick="this.parentElement.remove()" style="background: #ef4444; color: white; width: auto; height: 38px; display: flex; align-items: center; justify-content: center; padding: 0 1.2rem;">🗑️</button>
+                    </div>
+                    {% endfor %}
+                {% elif client_db.sync_questions %}
+                    {% for q in client_db.sync_questions %}
+                    <div class="question-row" style="display: flex; gap: 1rem; align-items: center;">
+                        <input type="text" class="sync-question" value="{{ q }}" placeholder="e.g. what is the price of a single room?" style="flex: 1;">
+                        <button type="button" class="btn" onclick="this.parentElement.remove()" style="background: #ef4444; color: white; width: auto; height: 38px; display: flex; align-items: center; justify-content: center; padding: 0 1.2rem;">🗑️</button>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="question-row" style="display: flex; gap: 1rem; align-items: center;">
+                        <input type="text" class="sync-question" value="what is the price of a single room and how many single rooms are available?" placeholder="e.g. what is the price of a single room?" style="flex: 1;">
+                        <button type="button" class="btn" onclick="this.parentElement.remove()" style="background: #ef4444; color: white; width: auto; height: 38px; display: flex; align-items: center; justify-content: center; padding: 0 1.2rem;">🗑️</button>
+                    </div>
+                    <div class="question-row" style="display: flex; gap: 1rem; align-items: center;">
+                        <input type="text" class="sync-question" value="what is the price of a double room and how many double rooms are available?" placeholder="e.g. what is the price of a single room?" style="flex: 1;">
+                        <button type="button" class="btn" onclick="this.parentElement.remove()" style="background: #ef4444; color: white; width: auto; height: 38px; display: flex; align-items: center; justify-content: center; padding: 0 1.2rem;">🗑️</button>
+                    </div>
+                {% endif %}
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <button type="button" class="btn" onclick="addQuestionRow()" style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); width: auto; padding: 0.5rem 1rem;">➕ Add Question</button>
+            </div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
+                <button class="btn" id="saveSyncQuestionsBtn" onclick="saveSection('sync_questions', 'saveSyncQuestionsBtn')" style="width: auto; padding: 0.6rem 1.5rem; font-size: 0.9rem;">💾 Save Sync Questions</button>
+            </div>
+        </div>
+               <!-- 4. CALLING PROVIDERS (Twilio & Exotel) -->
+        <div class="card">
+            <div class="section-title">📞 Calling Providers Configuration</div>
+            <div class="form-group">
+                <label>Active Provider Selection</label>
+                <div style="display: flex; gap: 1rem; margin-top: 0.5rem; margin-bottom: 1.5rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; background: rgba(255,255,255,0.05); padding: 0.75rem 1.5rem; border-radius: 0.75rem; border: 1px solid var(--glass-border);" id="twilio-label">
+                        <input type="radio" name="active_provider" value="twilio" id="prov-twilio" {% if provider_config.active_provider == 'twilio' %}checked{% endif %} onchange="toggleProviderTabs()">
+                        <span>Twilio</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; background: rgba(255,255,255,0.05); padding: 0.75rem 1.5rem; border-radius: 0.75rem; border: 1px solid var(--glass-border);" id="exotel-label">
+                        <input type="radio" name="active_provider" value="exotel" id="prov-exotel" {% if provider_config.active_provider == 'exotel' %}checked{% endif %} onchange="toggleProviderTabs()">
+                        <span>Exotel</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Transfer Call Number (Agent Number) -->
+            <div class="form-group">
+                <label>Transfer Call Number (Agent Number)</label>
+                <input type="text" id="agentNumber" value="{{ provider_config.agent_number }}" placeholder="e.g. +919143697034">
+                <p style="font-size: 0.75rem; color: rgba(255, 255, 255, 0.4); margin-top: 0.25rem;">
+                    Specify the phone number of the support agent or team to transfer calls to during escalation.
+                </p>
+            </div>
+
+            <!-- Twilio Settings Box -->
+            <div id="twilio-settings-section" class="provider-box" style="padding: 1.5rem; background: rgba(99, 102, 241, 0.05); border-radius: 1rem; border: 1px solid rgba(99, 102, 241, 0.2); margin-bottom: 1.5rem; transition: all 0.3s ease;">
+                <h4 style="margin-top: 0; color: var(--primary); display: flex; align-items: center; justify-content: space-between;">
+                    <span>Twilio Configuration</span>
+                    <span id="twilio-status-badge" class="badge">Active</span>
+                </h4>
+                <div class="form-group">
+                    <label>Account SID</label>
+                    <input type="text" id="twilioSid" value="{{ provider_config.twilio.account_sid }}">
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Auth Token</label>
+                        <input type="password" id="twilioToken" value="{{ provider_config.twilio.auth_token }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Virtual Phone Number</label>
+                        <input type="text" id="twilioPhone" value="{{ provider_config.twilio.phone_number }}">
+                    </div>
+                </div>
+            </div>
+        
+
+            <!-- Exotel Settings Box -->
+            <div id="exotel-settings-section" class="provider-box" style="padding: 1.5rem; background: rgba(255, 255, 255, 0.02); border-radius: 1rem; border: 1px solid var(--glass-border); transition: all 0.3s ease;">
+                <h4 style="margin-top: 0; color: var(--secondary); display: flex; align-items: center; justify-content: space-between;">
+                    <span>Exotel Configuration</span>
+                    <span id="exotel-status-badge" class="badge">Inactive</span>
+                </h4>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>API Key</label>
+                        <input type="text" id="exotelApiKey" value="{{ provider_config.exotel.api_key }}">
+                    </div>
+                    <div class="form-group">
+                        <label>API Token</label>
+                        <input type="password" id="exotelApiToken" value="{{ provider_config.exotel.api_token }}">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Subdomain</label>
+                        <input type="text" id="exotelSubdomain" value="{{ provider_config.exotel.subdomain }}" placeholder="api.in.exotel.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Account SID (Exotel Account SID)</label>
+                        <input type="text" id="exotelAccountSid" value="{{ provider_config.exotel.account_sid }}">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Caller ID (ExoPhone)</label>
+                        <input type="text" id="exotelCallerId" value="{{ provider_config.exotel.caller_id }}">
+                    </div>
+                    <div class="form-group">
+                        <label>App ID (Voice Flow/App bazaar applet ID)</label>
+                        <input type="text" id="exotelAppId" value="{{ provider_config.exotel.app_id }}">
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
+                <button class="btn" id="saveProvidersBtn" onclick="saveSection('calling_providers', 'saveProvidersBtn')" style="width: auto; padding: 0.6rem 1.5rem; font-size: 0.9rem;">💾 Save Calling Providers</button>
+            </div>
+        </div>
+
+        <!-- 4.5. SIP TRUNKING SECTION -->
+        <div class="card">
+            <div class="section-title">📶 SIP Trunking Configuration</div>
+            <p style="font-size: 0.85rem; color: rgba(255, 255, 255, 0.6); margin-top: -1rem; margin-bottom: 1.5rem;">
+                Enable and configure Session Initiation Protocol (SIP) trunking to route calls and escalations to custom SIP endpoints via Twilio.
+            </p>
+            <div class="form-group">
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; background: rgba(255,255,255,0.03); padding: 0.75rem 1.5rem; border-radius: 0.75rem; border: 1px solid var(--glass-border);">
+                    <input type="checkbox" id="sipEnabled" style="width: auto; margin: 0;" {% if sip_config.enabled %}checked{% endif %}>
+                    <span style="font-weight: 600;">Enable SIP Trunking for Call Escalations</span>
+                </label>
+            </div>
+            
+            <div class="form-group">
+                <label>Outbound SIP URI</label>
+                <input type="text" id="sipUri" value="{{ sip_config.sip_uri }}" placeholder="e.g. sip:agent@your-sip-domain.sip.us1.twilio.com">
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Authentication Username (Optional)</label>
+                    <input type="text" id="sipUsername" value="{{ sip_config.sip_username }}" placeholder="Username">
+                </div>
+                <div class="form-group">
+                    <label>Authentication Password (Optional)</label>
+                    <input type="password" id="sipPassword" value="{{ sip_config.sip_password }}" placeholder="Password">
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>SIP Caller ID (Optional)</label>
+                    <input type="text" id="sipCallerId" value="{{ sip_config.caller_id }}" placeholder="e.g. +1234567890 or sip identifier">
+                </div>
+                <div class="form-group">
+                    <label>Custom SIP Headers (Optional, comma-separated)</label>
+                    <input type="text" id="sipHeaders" value="{{ sip_config.custom_headers }}" placeholder="e.g. X-Reason=escalation,X-Agent-ID=42">
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
+                <button class="btn" id="saveSipBtn" onclick="saveSection('sip_trunking', 'saveSipBtn')" style="width: auto; padding: 0.6rem 1.5rem; font-size: 0.9rem;">💾 Save SIP Configuration</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        async function saveSection(sectionName, btnId) {
+            const btn = document.getElementById(btnId);
+            let payload = { section: sectionName, data: {} };
+            
+            if (sectionName === 'persona') {
+                payload.data = {
+                    agent_name: document.getElementById('agentName').value,
+                    voice: document.getElementById('voice').value,
+                    greeting: document.getElementById('greeting').value,
+                    description: document.getElementById('description').value,
+                    style: document.getElementById('style').value,
+                    tone: document.getElementById('tone').value,
+                    languages: Array.from(document.querySelectorAll('.lang-checkbox:checked')).map(el => el.value),
+                    language: Array.from(document.querySelectorAll('.lang-checkbox:checked')).map(el => el.value)[0] || 'English',
+                    topic_boundary: document.getElementById('topicBoundary').value,
+                    off_topic_limit: parseInt(document.getElementById('offTopicLimit').value),
+                    search_knowledge_base: document.getElementById('searchKnowledgeBase').value.trim()
+                };
+            } else if (sectionName === 'business_hours') {
+                payload.data = {
+                    business_hours_start: document.getElementById('businessHoursStart').value,
+                    business_hours_end: document.getElementById('businessHoursEnd').value,
+                    working_days: Array.from(document.querySelectorAll('.day-checkbox:checked')).map(el => parseInt(el.value))
+                };
+            } else if (sectionName === 'system_infrastructure') {
+                payload.data = {
+                    system_db_url: document.getElementById('systemDbUrl').value,
+                    solr_url: document.getElementById('solrUrl').value,
+                    solr_collection: document.getElementById('solrCollection').value
+                };
+            } else if (sectionName === 'client_database') {
+                payload.data = {
+                    host: document.getElementById('clientHost').value,
+                    port: document.getElementById('clientPort').value,
+                    dbname: document.getElementById('clientDbName').value,
+                    user: document.getElementById('clientUser').value,
+                    password: document.getElementById('clientPass').value,
+                    table_name: document.getElementById('clientTable').value,
+                    columns: document.getElementById('clientColumns').value.split(',').map(s => s.trim())
+                };
+            } else if (sectionName === 'sync_questions') {
+                const questionInputs = document.querySelectorAll('.sync-question');
+                const questions = [];
+                questionInputs.forEach(el => {
+                    const val = el.value.trim();
+                    if (val) questions.push(val);
+                });
+                payload.data = {
+                    questions: questions
+                };
+            } else if (sectionName === 'calling_providers') {
+                payload.data = {
+                    active_provider: document.querySelector('input[name="active_provider"]:checked').value,
+                    agent_number: document.getElementById('agentNumber').value.trim(),
+                    twilio: {
+                        account_sid: document.getElementById('twilioSid').value,
+                        auth_token: document.getElementById('twilioToken').value,
+                        phone_number: document.getElementById('twilioPhone').value
+                    },
+                    exotel: {
+                        api_key: document.getElementById('exotelApiKey').value,
+                        api_token: document.getElementById('exotelApiToken').value,
+                        subdomain: document.getElementById('exotelSubdomain').value,
+                        caller_id: document.getElementById('exotelCallerId').value,
+                        account_sid: document.getElementById('exotelAccountSid').value,
+                        app_id: document.getElementById('exotelAppId').value
+                    }
+                };
+            } else if (sectionName === 'sip_trunking') {
+                payload.data = {
+                    enabled: document.getElementById('sipEnabled').checked,
+                    sip_uri: document.getElementById('sipUri').value.trim(),
+                    sip_username: document.getElementById('sipUsername').value.trim(),
+                    sip_password: document.getElementById('sipPassword').value,
+                    caller_id: document.getElementById('sipCallerId').value.trim(),
+                    custom_headers: document.getElementById('sipHeaders').value.trim()
+                };
+
+            }
+            
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = '🔄 Synchronizing...';
+            
+            try {
+                const resp = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await resp.json();
+                if (result.error) throw new Error(result.error);
+                
+                const successMsg = document.getElementById('successMsg');
+                successMsg.style.display = 'block';
+                successMsg.textContent = result.message || "Saved!";
+                document.querySelector('.main-content').scrollTo({ top: 0, behavior: 'smooth' });
+                setTimeout(() => { successMsg.style.display = 'none'; }, 3000);
+            } catch (err) {
+                alert('Update Failed: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        }
+
+        function toggleProviderTabs() {
+            const isTwilio = document.getElementById('prov-twilio').checked;
+            const twilioSec = document.getElementById('twilio-settings-section');
+            const exotelSec = document.getElementById('exotel-settings-section');
+            const twilioBadge = document.getElementById('twilio-status-badge');
+            const exotelBadge = document.getElementById('exotel-status-badge');
+            
+            const twilioLabel = document.getElementById('twilio-label');
+            const exotelLabel = document.getElementById('exotel-label');
+
+            if (isTwilio) {
+                // Set twilio section styling as active
+                twilioSec.style.background = 'rgba(99, 102, 241, 0.05)';
+                twilioSec.style.borderColor = 'rgba(99, 102, 241, 0.2)';
+                twilioBadge.textContent = 'Active';
+                twilioBadge.style.background = 'rgba(99, 102, 241, 0.2)';
+                twilioBadge.style.color = '#6366f1';
+                twilioLabel.style.borderColor = '#6366f1';
+
+                // Set exotel section styling as inactive
+                exotelSec.style.background = 'rgba(255, 255, 255, 0.02)';
+                exotelSec.style.borderColor = 'var(--glass-border)';
+                exotelBadge.textContent = 'Inactive';
+                exotelBadge.style.background = 'rgba(255, 255, 255, 0.05)';
+                exotelBadge.style.color = '#ffffff80';
+                exotelLabel.style.borderColor = 'var(--glass-border)';
+            } else {
+                // Set exotel section styling as active
+                exotelSec.style.background = 'rgba(168, 85, 247, 0.05)';
+                exotelSec.style.borderColor = 'rgba(168, 85, 247, 0.2)';
+                exotelBadge.textContent = 'Active';
+                exotelBadge.style.background = 'rgba(168, 85, 247, 0.2)';
+                exotelBadge.style.color = '#a855f7';
+                exotelLabel.style.borderColor = '#a855f7';
+
+                // Set twilio section styling as inactive
+                twilioSec.style.background = 'rgba(255, 255, 255, 0.02)';
+                twilioSec.style.borderColor = 'var(--glass-border)';
+                twilioBadge.textContent = 'Inactive';
+                twilioBadge.style.background = 'rgba(255, 255, 255, 0.05)';
+                twilioBadge.style.color = '#ffffff80';
+                twilioLabel.style.borderColor = 'var(--glass-border)';
+            }
+        }
+
+
+
+        function addQuestionRow() {
+            const container = document.getElementById('questionsContainer');
+            const row = document.createElement('div');
+            row.className = 'question-row';
+            row.style.cssText = 'display: flex; gap: 1rem; align-items: center; margin-top: 0.5rem;';
+            row.innerHTML = `
+                <input type="text" class="sync-question" placeholder="e.g. what is the price of a single room?" style="flex: 1;">
+                <button type="button" class="btn" onclick="this.parentElement.remove()" style="background: #ef4444; color: white; width: auto; height: 38px; display: flex; align-items: center; justify-content: center; padding: 0 1.2rem;">🗑️</button>
+            `;
+            container.appendChild(row);
+        }
+
+        function updateApiSummary() {
+            const raw = document.getElementById('apiConnectorsRaw').value;
+            const summaryConnectorsCount = document.getElementById('summaryConnectorsCount');
+            const summaryIntentsCount = document.getElementById('summaryIntentsCount');
+            const summaryLists = document.getElementById('summaryLists');
+            const jsonError = document.getElementById('jsonError');
+            
+            try {
+                const parsed = JSON.parse(raw);
+                jsonError.style.display = 'none';
+                
+                const connectors = parsed.connectors || [];
+                const intents = parsed.intents || [];
+                
+                summaryConnectorsCount.textContent = connectors.length;
+                summaryIntentsCount.textContent = intents.length;
+                
+                let html = "";
+                if (connectors.length > 0) {
+                    html += `<div><strong>Connectors:</strong> ${connectors.map(c => `<code>${c.id}</code>`).join(', ')}</div>`;
+                }
+                if (intents.length > 0) {
+                    html += `<div><strong>Intents Mapped:</strong> ${intents.map(i => `<code>${i.id}</code>`).join(', ')}</div>`;
+                }
+                summaryLists.innerHTML = html;
+            } catch (e) {
+                jsonError.style.display = 'block';
+                jsonError.textContent = `❌ Invalid JSON format: ${e.message}`;
+            }
+        }
+        
+        async function saveApiConnectors() {
+            const btn = document.getElementById('saveApiConnectorsBtn');
+            const raw = document.getElementById('apiConnectorsRaw').value;
+            
+            try {
+                JSON.parse(raw);
+            } catch (e) {
+                alert("Cannot save: Invalid JSON format. Please check the error message below the editor.");
+                return;
+            }
+            
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = '🔄 Saving...';
+            
+            try {
+                const resp = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        section: 'api_connectors',
+                        data: { raw_json: raw }
+                    })
+                });
+                const result = await resp.json();
+                if (result.error) throw new Error(result.error);
+                
+                const successMsg = document.getElementById('successMsg');
+                successMsg.style.display = 'block';
+                successMsg.textContent = result.message || "Saved!";
+                document.querySelector('.main-content').scrollTo({ top: 0, behavior: 'smooth' });
+                setTimeout(() => { successMsg.style.display = 'none'; }, 3000);
+                
+                updateApiSummary();
+            } catch (err) {
+                alert('Save Failed: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        }
+
+        // Execute on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            toggleProviderTabs();
+            updateApiSummary();
+            document.getElementById('apiConnectorsRaw').addEventListener('input', updateApiSummary);
+        });
+    </script>
+</body>
+</html>

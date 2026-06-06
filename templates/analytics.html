@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice AI Analytics</title>
+    <link href="static/css/style.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #a855f7;
+            --bg: #0b0f19;
+            --card: rgba(23, 32, 53, 0.6);
+            --text: #f8fafc;
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --glow: rgba(99, 102, 241, 0.2);
+        }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 160px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+        }
+        .sidebar h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .nav-link {
+            color: var(--text);
+            text-decoration: none;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            opacity: 0.7;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            opacity: 1;
+        }
+        .nav-link.active {
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 0.4rem 1rem;
+            overflow-y: auto;
+            background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.05), transparent);
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        header h2 { font-weight: 600; margin: 0; }
+        
+        /* Filters */
+        .filters-bar {
+            background: var(--card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .filter-group label {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .filter-group input, .filter-group select {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+        .filter-group input:focus, .filter-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        /* Grid & Cards */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: var(--card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            text-align: left;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px -5px var(--glow);
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+        .card h3 { font-size: 0.85rem; opacity: 0.6; margin: 0 0 0.5rem 0; text-transform: uppercase; letter-spacing: 0.05em; }
+        .card .value { font-size: 2rem; font-weight: 600; color: var(--text); }
+        .card .sub { font-size: 0.75rem; opacity: 0.5; margin-top: 0.25rem; }
+        
+        /* Charts */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .chart-card {
+            background: var(--card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            height: 320px;
+        }
+        .chart-card h3 { margin: 0 0 1rem 0; font-size: 1rem; opacity: 0.9; }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .btn:hover { background: #4f46e5; }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate { animation: fadeIn 0.5s ease-out forwards; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h1><span>🎙️</span> Voice AI</h1>
+        <nav>
+            <a href="/" class="nav-link"><span>🏠</span> Home</a>
+            <a href="/analytics" class="nav-link active"><span>📊</span> Analytics</a>
+            <a href="/history" class="nav-link"><span>📜</span> History</a>
+            <a href="/settings" class="nav-link"><span>⚙️</span> Settings</a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header>
+            <h2>Analytics Dashboard</h2>
+            <div style="font-size: 0.9rem; opacity: 0.5;">Fulfilling complete criteria</div>
+        </header>
+        
+        <!-- Filters -->
+        <div class="filters-bar">
+            <div class="filter-group">
+                <label>From</label>
+                <input type="date" id="startDate">
+            </div>
+            <div class="filter-group">
+                <label>To</label>
+                <input type="date" id="endDate">
+            </div>
+            <div class="filter-group">
+                <label>Layer</label>
+                <select id="layerFilter">
+                    <option value="">All Layers</option>
+                    <option value="System Context">System Context</option>
+                    <option value="Solr">Database</option>
+                    <option value="Real-time API">Real-time API</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Confidence</label>
+                <select id="confidenceFilter">
+                    <option value="">All Tiers</option>
+                    <option value="high">High (>0.7)</option>
+                    <option value="low">Low (<0.5)</option>
+                </select>
+            </div>
+            <button class="btn" onclick="loadStats()">Apply Filters</button>
+        </div>
+        
+        <!-- KPI Grid -->
+        <div class="grid">
+            <div class="card animate" style="animation-delay: 0.1s">
+                <h3>Total Calls</h3>
+                <div class="value" id="totalCalls">0</div>
+                <div class="sub">Filtered total</div>
+            </div>
+            <div class="card animate" style="animation-delay: 0.2s">
+                <h3>Escalation Rate</h3>
+                <div class="value" id="escalationRate">0%</div>
+                <div class="sub">Transferred to human</div>
+            </div>
+            <div class="card animate" style="animation-delay: 0.3s">
+                <h3>Off-Topic Rate</h3>
+                <div class="value" id="offTopicRate">0%</div>
+                <div class="sub">Calls with off-topic turns</div>
+            </div>
+            <div class="card animate" style="animation-delay: 0.4s">
+                <h3>Avg Confidence</h3>
+                <div class="value" id="avgConfidence">0.0</div>
+                <div class="sub">Model certainty</div>
+            </div>
+        </div>
+        
+        <!-- Charts Grid 1 -->
+        <div class="charts-grid">
+            <div class="chart-card animate" style="animation-delay: 0.5s">
+                <h3>Call Volume Trends</h3>
+                <canvas id="trendsChart"></canvas>
+            </div>
+            <div class="chart-card animate" style="animation-delay: 0.6s">
+                <h3>Top Tool Calls</h3>
+                <canvas id="intentsChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Charts Grid 2 -->
+        <div class="charts-grid">
+            <div class="chart-card animate" style="animation-delay: 0.7s">
+                <h3>Resolution by Source Layer</h3>
+                <canvas id="layerChart"></canvas>
+            </div>
+            <div class="chart-card animate" style="animation-delay: 0.8s">
+                <h3>Customer Satisfaction (CSAT)</h3>
+                <canvas id="sentimentChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let charts = {};
+
+        async function loadStats() {
+            const start = document.getElementById('startDate').value;
+            const end = document.getElementById('endDate').value;
+            const layer = document.getElementById('layerFilter').value;
+            const conf = document.getElementById('confidenceFilter').value;
+            
+            let url = `/api/stats?`;
+            if (start) url += `start_date=${start}&`;
+            if (end) url += `end_date=${end}&`;
+            if (layer) url += `layer=${layer}&`;
+            if (conf) url += `confidence=${conf}&`;
+
+            try {
+                const resp = await fetch(url);
+                const data = await resp.json();
+                
+                if (data.error) {
+                    console.error('Error: ' + data.error);
+                    return;
+                }
+                
+                document.getElementById('totalCalls').textContent = data.total_calls;
+                document.getElementById('escalationRate').textContent = data.escalation_rate + '%';
+                document.getElementById('offTopicRate').textContent = data.off_topic_rate + '%';
+                document.getElementById('avgConfidence').textContent = data.avg_confidence;
+                
+                Chart.defaults.color = 'rgba(255,255,255,0.6)';
+                Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+                
+                // Destroy old charts to prevent overlap
+                Object.values(charts).forEach(c => c.destroy());
+                
+                // 1. Trends Chart
+                const trendsCtx = document.getElementById('trendsChart').getContext('2d');
+                charts.trends = new Chart(trendsCtx, {
+                    type: 'line',
+                    data: {
+                        labels: data.trends.map(t => t.date),
+                        datasets: [{
+                            label: 'Calls',
+                            data: data.trends.map(t => t.count),
+                            borderColor: '#6366f1',
+                            borderWidth: 3,
+                            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+                
+                // 2. Intents Chart
+                const intentsCtx = document.getElementById('intentsChart').getContext('2d');
+                charts.intents = new Chart(intentsCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.top_intents.map(i => i.tool_call || i.intent),
+                        datasets: [{
+                            label: 'Count',
+                            data: data.top_intents.map(i => i.count),
+                            backgroundColor: '#a855f7',
+                            borderRadius: 5
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+                
+                // 3. Layer Chart (Doughnut)
+                const layerCtx = document.getElementById('layerChart').getContext('2d');
+                charts.layers = new Chart(layerCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.layers.map(l => l.layer),
+                        datasets: [{
+                            data: data.layers.map(l => l.count),
+                            backgroundColor: ['#6366f1', '#a855f7', '#10b981'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+                
+                // 4. Sentiment Chart (Bar)
+                const sentCtx = document.getElementById('sentimentChart').getContext('2d');
+                charts.sentiment = new Chart(sentCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(data.sentiment),
+                        datasets: [{
+                            label: 'Calls',
+                            data: Object.values(data.sentiment),
+                            backgroundColor: ['#10b981', '#6b7280', '#f87171'],
+                            borderRadius: 5
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+                
+            } catch (e) {
+                console.error('Failed to load stats', e);
+            }
+        }
+        
+        loadStats();
+    </script>
+</body>
+</html>
